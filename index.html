@@ -36,6 +36,17 @@ audio{width:100%;margin:12px 0 2px}
 .x{position:absolute;right:14px;top:10px;border:0;background:none;color:var(--muted);font-size:22px}
 .leaflet-control-attribution{background:rgba(10,18,34,.7)!important;color:#7a86a0!important}
 .leaflet-control-attribution a{color:#9aa6bd!important}
+
+.facts{margin:6px 0 0;padding-left:18px;color:#d6dcea}
+.facts li{margin:6px 0}
+.facts li::marker{color:var(--gold)}
+.photos{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.photos img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none}
+.undo{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted);font:600 13px "Manrope";text-decoration:underline}
+#viewer{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center}
+#viewer img{max-width:100%;max-height:100%;object-fit:contain}
+#viewer .x{top:calc(env(safe-area-inset-top) + 10px);right:16px;color:#fff;font-size:30px}
+#viewer .del{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);border:1px solid #ffffff40;background:#00000080;color:#fff;border-radius:12px;padding:10px 16px;font:600 14px "Manrope"}
 </style>
 </head>
 <body>
@@ -43,14 +54,19 @@ audio{width:100%;margin:12px 0 2px}
 <header><h1>Вільнюс · 19 грудня</h1><div class="sub"><span id="progress"></span><span id="sync"></span></div></header>
 <div id="sheet"><div class="grab"></div><button class="x" id="close">×</button><div id="body"></div></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<div id="viewer"><button class="x" id="vclose">×</button><img id="vimg" alt=""><button class="del" id="vdel">Видалити фото</button></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
-const P = [{"id": "ausros", "time": "11:00", "title": "Ворота Світанку", "ll": [54.67431, 25.28956], "text": "Єдині вцілілі з дев'яти воріт міської стіни 1503–1522 років. Решту стіни росіяни розібрали на межі XVIII–XIX століть, а ці лишили через каплицю над аркою з іконою Богоматері Остробрамської. Вийдіть крізь арку назовні й подивіться на південний фасад: литовського Витязя там тримають два грифони, а під карнизом — голова Гермеса, покровителя купців. Вікна каплиці дивляться просто на вулицю, щоб перехожі могли помолитися, не заходячи всередину."}, {"id": "anne", "time": "11:45", "title": "Костел Святої Анни", "ll": [54.68302, 25.29321], "text": "Дорогою пройдіть Literatų g.: на стіні сотні маленьких мистецьких табличок на честь письменників, пов'язаних з Литвою. Костел св. Анни — перлина цегляної готики кінця XV століття. Фасад складено з цегли багатьох форм; легенда каже, що їх 33. Ще одна легенда: Наполеон 1812 року так захопився костелом, що хотів перенести його до Парижа «на долоні»."}, {"id": "angel", "time": "12:15", "title": "Ужупіс: Янгол", "ll": [54.68063, 25.29543], "text": "Місток через Вільняле — кордон. 1 квітня 1997 року митці проголосили тут Республіку Ужупіс: свій президент, гімн, армія з 12 людей і конституція. Колись це був бідний район ремісників і млинів біля річки, після війни — напівпокинутий; митці оселилися тут, бо було дешево. Янгол на колоні з'явився 2002 року й сурмить у трубу — символ відродження району."}, {"id": "constitution", "time": "12:30", "title": "Конституція Ужупісу", "ll": [54.68006, 25.29555], "text": "На Paupio g. висять дзеркальні таблички з конституцією десятками мов, є й українською. Її написали одного літнього вечора 1998 року Ромас Лілейкіс і Томас Чепайтіс. Найвідоміші статті: «Собака має право бути собакою» і «Кіт не зобов'язаний любити свого господаря, але мусить допомогти йому в скрутну хвилину». А наприкінці три заповіді: не перемагай, не захищайся, не здавайся."}, {"id": "coffee", "time": "12:45", "title": "Užupio kavinė", "ll": [54.68053, 25.29291], "text": "Перерва над річкою. Тут засідає парламент республіки, тому його жартома звуть «барламентом». Кава чи суп — і далі на пагорби, поки світло: захід сонця о 15:53."}, {"id": "crosses", "time": "14:00", "title": "Пагорб Трьох Хрестів", "ll": [54.6866, 25.2985], "text": "Найкраща панорама Старого міста. За переказом, тут замучили ченців-францисканців, і на їхню пам'ять поставили хрести. 1950 року радянська влада їх підірвала — уламки старих хрестів досі лежать біля підніжжя. 1989-го, на хвилі незалежності, білі хрести відновили."}, {"id": "gediminas", "time": "14:45", "title": "Вежа Гедиміна", "ll": [54.68667, 25.29069], "text": "Легенда про заснування міста: великий князь Гедимін, полюючи тут, заснув і побачив залізного вовка, що вив, як сотня вовків. Жрець пояснив: тут постане місто, слава якого лунатиме світом. Вежа — залишок Верхнього замку. Відкрита 10:00–20:00, квиток 8 €; фунікулер з двору Старого арсеналу 3 € туди й назад. Встигніть нагору до 15:53."}, {"id": "stebuklas", "time": "16:00", "title": "Плитка «Stebuklas»", "ll": [54.68572, 25.28745], "text": "23 серпня 1989 року два мільйони людей узялися за руки й утворили живий ланцюг Вільнюс — Рига — Таллінн, 675 км. Балтійський шлях закінчувався тут, на Кафедральній площі. Між собором і дзвіницею є плитка з написом STEBUKLAS — «чудо». Станьте на неї, оберніться тричі за годинниковою стрілкою й загадайте бажання. Цьогорічну міську ялинку теж надихнула ця плитка."}, {"id": "cepelinai", "time": "16:30", "title": "Būsi trečias", "ll": [54.68459, 25.28239], "text": "Totorių g. 18 — найстаріша мала пивоварня міста, працює з 11:00 до 02:00. Пізній обід: цепелінай зі шкварками й сметаною та пиво власного варіння. Картопляні зрази назвали на честь дирижаблів графа Цепеліна — за форму."}, {"id": "market", "time": "18:00", "title": "Різдвяний ярмарок", "ll": [54.686, 25.287], "text": "Кафедральна площа: ялинка світиться, ярмарок працює до 27 грудня. Глінтвейн литовською — karštas vynas. По Старому місту катається різдвяний потяг, у суботу з 11:00 до 22:00."}, {"id": "beer", "time": "19:45", "title": "Alaus biblioteka", "ll": [54.67998, 25.27872], "text": "«Пивна бібліотека» на Trakų g. 4: литовський крафт, зокрема кислі IPA. Години роботи в суботу я не перевірила — якщо зачинено, поруч на Vilniaus g. повно барів."}, {"id": "tempo", "time": "21:30", "title": "Tempo", "ll": [54.68235, 25.27967], "text": "Vilniaus g. 39, столик о 21:30. Фінал дня."}];
+const P = [{"id": "ausros", "time": "11:00", "title": "Ворота Світанку", "ll": [54.67431, 25.28956], "audio": "audio/01-ausros.mp3", "facts": ["Єдина вціліла брама міської стіни початку XVI ст.; стіну розібрали на межі XVIII–XIX ст., а браму лишили через каплицю.", "На зовнішньому, південному фасаді — Витязь, якого тримають два грифони, а під карнизом голова Гермеса, покровителя купців.", "Вікно каплиці дивиться просто на вулицю: перехожі молилися й знімали капелюхи, не заходячи всередину.", "Стіни каплиці вкриті тисячами срібних вотивів-подяк у формі сердець, рук і ніг."], "dur": 100}, {"id": "anne", "time": "11:45", "title": "Костел Святої Анни", "ll": [54.68302, 25.29321], "audio": "audio/02-anne.mp3", "facts": ["Дорогою — вулиця Literatų: на стіні сотні мистецьких табличок на честь письменників, пов'язаних з Литвою.", "Пізня готика рубежу XV–XVI ст.; фасад складено з фігурної цегли, кажуть, 33 різновидів.", "Легенда: Наполеон 1812 року хотів перенести костел до Парижа «на долоні».", "Позаду — костел бернардинців: разом вони утворюють один ансамбль."], "dur": 77}, {"id": "angel", "time": "12:15", "title": "Ужупіс: Янгол", "ll": [54.68063, 25.29543], "audio": "audio/03-angel.mp3", "facts": ["Ужупіс означає «за рікою»: колись тут жили ремісники й крутилися млини на Вільняле.", "Після війни район занепав і здешевів — тому сюди й перебралися митці.", "1 квітня 1997 року вони проголосили Республіку Ужупіс: президент, гімн, прапор і конституція.", "Янгол із трубою стоїть тут з 2002 року; до нього на цьому місці стояло величезне яйце, з якого янгол ніби мав «вилупитися»."], "dur": 77}, {"id": "constitution", "time": "12:30", "title": "Конституція Ужупісу", "ll": [54.68006, 25.29555], "audio": "audio/04-constitution.mp3", "facts": ["Дзеркальні таблички на Paupio g. — конституція десятками мов; пошукайте українську.", "Її написали одного літнього вечора 1998 року Ромас Лілейкіс і Томас Чепайтіс.", "«Собака має право бути собакою». «Кіт не зобов'язаний любити господаря, але мусить допомогти в скрутну хвилину».", "Наприкінці три заповіді: не перемагай, не захищайся, не здавайся."], "dur": 80}, {"id": "coffee", "time": "12:45", "title": "Užupio kavinė", "ll": [54.68053, 25.29291], "audio": "audio/05-coffee.mp3", "facts": ["Кафе на самому березі Вільняле, біля мосту в Ужупіс.", "Тут неформально засідає парламент республіки, тож його жартома звуть «барламентом».", "Сонце сьогодні сідає о 15:53 — після кави рушайте на пагорби."], "dur": 34}, {"id": "crosses", "time": "14:00", "title": "Пагорб Трьох Хрестів", "ll": [54.6866, 25.2985], "audio": "audio/06-crosses.mp3", "facts": ["Найкраща панорама Старого міста; праворуч видно вежу Гедиміна.", "Легенда: тут стратили ченців-францисканців, і на їхню пам'ять поставили хрести; бетонні 1916 року спроєктував Антанас Вівульскіс.", "1950 року радянська влада хрести підірвала; уламки досі лежать поруч на схилі.", "1989 року, на хвилі незалежності, білі хрести відновили."], "dur": 68}, {"id": "gediminas", "time": "14:45", "title": "Вежа Гедиміна", "ll": [54.68667, 25.29069], "audio": "audio/07-gediminas.mp3", "facts": ["Легенда: князь Гедимін заснув тут на полюванні й побачив уві сні залізного вовка, що вив, як сотня вовків.", "Факт: перша письмова згадка Вільнюса — у листах Гедиміна 1323 року, де він кличе до столиці купців і майстрів.", "Вежа — залишок Верхнього замку; всередині невеликий музей, нагорі оглядовий майданчик.", "10:00–20:00, квиток 8 €; фунікулер з двору Старого арсеналу 3 € туди й назад. Встигніть до заходу о 15:53."], "dur": 71}, {"id": "stebuklas", "time": "16:00", "title": "Плитка «Stebuklas»", "ll": [54.68572, 25.28745], "audio": "audio/08-stebuklas.mp3", "facts": ["23 серпня 1989 року близько двох мільйонів людей утворили живий ланцюг Вільнюс — Рига — Таллінн, понад 600 км.", "Плитка STEBUKLAS («чудо») між собором і дзвіницею позначає один із кінців цього Балтійського шляху.", "Традиція: станьте на плитку, оберніться тричі за годинниковою стрілкою й загадайте бажання.", "Цьогорічну міську ялинку створили за мотивами цієї плитки."], "dur": 80}, {"id": "cepelinai", "time": "16:30", "title": "Būsi trečias", "ll": [54.68459, 25.28239], "audio": "audio/09-cepelinai.mp3", "facts": ["Būsi trečias — найстаріша мала пивоварня міста; назва означає «Будеш третім».", "Цепелінай — великі картопляні зрази з м'ясом, названі на честь дирижаблів графа Цепеліна за форму.", "Подають зі сметаною та шкварками; одного на людину зазвичай досить."], "dur": 32}, {"id": "market", "time": "18:00", "title": "Різдвяний ярмарок", "ll": [54.686, 25.287], "audio": "audio/10-market.mp3", "facts": ["Різдвяний ярмарок на Кафедральній площі працює до 27 грудня, ялинка стоїть до 6 січня.", "Глінтвейн литовською — karštas vynas.", "На Святвечір литовці ставлять на стіл 12 пісних страв, серед них маленькі хрусткі печивця з маковим молоком.", "Різдвяний потяг катає Старим містом, у суботу 11:00–22:00."], "dur": 38}, {"id": "beer", "time": "19:45", "title": "Alaus biblioteka", "ll": [54.67998, 25.27872], "audio": "audio/11-beer.mp3", "facts": ["«Пивна бібліотека»: литовський і світовий крафт.", "Шукайте кислі IPA і литовське фермерське пиво kaimiškas.", "Години роботи в суботу я не перевірила: якщо зачинено, поруч на Vilniaus g. є інші бари."], "dur": 24}, {"id": "tempo", "time": "21:30", "title": "Tempo", "ll": [54.68235, 25.27967], "audio": "audio/12-tempo.mp3", "facts": ["Vilniaus g. 39, столик о 21:30.", "Food & music: увечері тут грає вініл."], "dur": 21}];
 // pairs closer than ~80 m: nudge apart so both numbers stay visible when zoomed out
 const OFFSET = {angel: [6,36], constitution: [6,2], stebuklas: [33,17], market: [1,17]};
 const topic = (location.hash.match(/t=([A-Za-z0-9_-]{12,})/) || [])[1];
-const KEY = "vm26:" + (topic || "solo");
+const KEY = "vm26b:" + (topic || "solo");
+const DB = new Promise((res, rej) => { const r = indexedDB.open("vm26-photos", 1); r.onupgradeneeded = () => r.result.createObjectStore("p", {keyPath: "k"}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function addPhoto(id, blob){ const db = await DB; return new Promise(r => { const t = db.transaction("p", "readwrite"); t.objectStore("p").put({k: id + ":" + Date.now(), id, blob}); t.oncomplete = r; }); }
+async function getPhotos(id){ const db = await DB; return new Promise(r => { const out = []; const c = db.transaction("p").objectStore("p").openCursor(); c.onsuccess = e => { const cur = e.target.result; if (!cur) return r(out); if (cur.value.id === id) out.push(cur.value); cur.continue(); }; }); }
+async function delPhoto(k){ const db = await DB; return new Promise(r => { const t = db.transaction("p", "readwrite"); t.objectStore("p").delete(k); t.oncomplete = r; }); }
 let st = JSON.parse(localStorage.getItem(KEY) || '{"visited":{}}');
 const esc = t => { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
 const save = () => localStorage.setItem(KEY, JSON.stringify(st));
@@ -68,39 +84,55 @@ let meDot; map.locate({watch: true, enableHighAccuracy: true});
 map.on("locationfound", e => { if (!meDot) meDot = L.circleMarker(e.latlng, {radius: 8, color: "#7cc4ff", fillColor: "#7cc4ff", fillOpacity: .95, weight: 3}).addTo(map); else meDot.setLatLng(e.latlng); });
 
 let cur = -1;
+const on = id => !!(st.visited[id] && st.visited[id].on !== false);
+let vKey = null, vUrl = null;
+async function showPhotos(id){
+  const box = document.getElementById("photos"); if (!box) return;
+  const ph = await getPhotos(id); box.innerHTML = "";
+  ph.forEach(x => { const im = document.createElement("img"); const url = URL.createObjectURL(x.blob); im.src = url;
+    im.onclick = () => { vKey = x.k; vUrl = url; document.getElementById("vimg").src = url; document.getElementById("viewer").style.display = "flex"; };
+    box.appendChild(im); });
+}
+document.getElementById("vclose").onclick = () => document.getElementById("viewer").style.display = "none";
+document.getElementById("vdel").onclick = async () => { if (!vKey || !confirm("Видалити це фото з телефона?")) return; await delPhoto(vKey); document.getElementById("viewer").style.display = "none"; if (cur >= 0) showPhotos(P[cur].id); };
 function openP(i){
-  cur = i; const p = P[i], v = st.visited[p.id];
+  cur = i; const p = P[i], v = on(p.id);
   const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.ll[0]},${p.ll[1]}&travelmode=walking`;
   document.getElementById("body").innerHTML =
     `<h2><span class="pin ${v?"done":""}">${i+1}</span>${esc(p.title)}</h2>
-     <div class="meta">~${p.time}${v ? " · ✅ ви тут були" : ""}</div>
-     ${p.audio ? `<audio controls preload="none" src="${p.audio}"></audio>` : ""}
-     <div class="text">${esc(p.text)}</div>
+     <div class="meta">~${p.time}${p.dur ? " · 🎧 " + Math.floor(p.dur/60) + ":" + String(p.dur%60).padStart(2,"0") : ""}${v ? " · ✅ ви тут були" : ""}</div>
+     ${p.audio ? `<audio controls preload="metadata" src="${p.audio}"></audio>` : ""}
+     <ul class="facts">${p.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+     <div class="photos" id="photos"></div>
      <div class="row">
-       <button class="btn ${v?"done":""}" id="here">${v ? "✅ Відмічено" : "Ми тут 📸"}</button>
+       <button class="btn ${v?"done":""}" id="here">${v ? "📸 Ще фото" : "Ми тут 📸"}</button>
        <a class="btn ghost" href="${dir}" target="_blank" rel="noopener">Маршрут ↗</a>
-     </div>`;
+     </div>
+     ${v ? `<button class="undo" id="undo">Скасувати відмітку</button>` : ""}`;
+  showPhotos(p.id);
   document.getElementById("sheet").classList.add("open");
   document.querySelectorAll(".pin.sel").forEach(e => e.classList.remove("sel"));
   const el = document.getElementById("pin-" + p.id); if (el) el.classList.add("sel");
-  map.panTo(p.ll, {animate: true});
-  document.getElementById("here").onclick = () => { if (!st.visited[p.id]) document.getElementById("cam").click(); };
+  map.panTo(p.ll, {animate: false}); map.panBy([0, Math.round(innerHeight * 0.28)], {animate: true});
+  document.getElementById("here").onclick = () => document.getElementById("cam").click();
+  const u = document.getElementById("undo");
+  if (u) u.onclick = () => { if (confirm("Скасувати відмітку для цієї точки? Фото лишаться в телефоні.")) { st.visited[p.id] = {at: Date.now(), on: false}; publish(); openP(cur); } };
 }
 document.getElementById("close").onclick = () => { document.getElementById("sheet").classList.remove("open"); document.querySelectorAll(".pin.sel").forEach(e => e.classList.remove("sel")); };
 document.getElementById("cam").addEventListener("change", e => {
   if (cur < 0 || !e.target.files.length) return;
-  st.visited[P[cur].id] = {at: Date.now()}; e.target.value = "";
-  publish(); openP(cur);
+  const id = P[cur].id, f = e.target.files[0]; e.target.value = "";
+  addPhoto(id, f).then(() => { if (!on(id)) { st.visited[id] = {at: Date.now(), on: true}; publish(); } openP(cur); });
 });
 
 function render(){
-  const n = P.filter(p => st.visited[p.id]).length;
+  const n = P.filter(p => on(p.id)).length;
   document.getElementById("progress").textContent = `${n} з ${P.length} точок`;
-  P.forEach(p => { const el = document.getElementById("pin-" + p.id); if (el) el.classList.toggle("done", !!st.visited[p.id]); });
+  P.forEach(p => { const el = document.getElementById("pin-" + p.id); if (el) el.classList.toggle("done", on(p.id)); });
 }
 function merge(o){
   let ch = false;
-  for (const [id, v] of Object.entries((o && o.visited) || {})) if (!st.visited[id]) { st.visited[id] = v; ch = true; }
+  for (const [id, v] of Object.entries((o && o.visited) || {})) { const c = st.visited[id]; if (!c || (v.at || 0) > (c.at || 0)) { st.visited[id] = v; ch = true; } }
   if (ch) { save(); render(); if (cur >= 0 && document.getElementById("sheet").classList.contains("open")) openP(cur); }
 }
 
@@ -117,7 +149,7 @@ function publish(){
 if (TOPIC && window.mqtt) {
   client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", {reconnectPeriod: 3000, connectTimeout: 10000});
   client.on("connect", () => { client.subscribe(TOPIC, {qos: 1}); setSync(true); setTimeout(() => { if (Object.keys(st.visited).length) publish(); }, 4000); });
-  client.on("message", (t, m) => { const s = m.toString(); if (!s) return; try { const o = JSON.parse(s); merge(o); if (Object.keys(st.visited).length > Object.keys(o.visited || {}).length) { lastPub = ""; publish(); } } catch(_){} });
+  client.on("message", (t, m) => { const s = m.toString(); if (!s) return; try { const o = JSON.parse(s); merge(o); const mine = JSON.stringify({visited: Object.fromEntries(Object.entries(st.visited).sort())}); const theirs = JSON.stringify({visited: Object.fromEntries(Object.entries(o.visited || {}).sort())}); if (mine !== theirs) { lastPub = ""; publish(); } else lastPub = mine; } catch(_){} });
   client.on("offline", () => setSync(false));
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && client && !client.connected) client.reconnect(); });
