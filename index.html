@@ -4,283 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1222">
-<title>Таємниці Вільнюса · 19.12</title>
+<title>Вільнюс · 19.12</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;600;700&display=swap&subset=cyrillic" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-:root{--night:#0a1222;--night2:#13203a;--glass:rgba(22,35,60,.72);--line:rgba(232,190,110,.18);--gold:#e8be6e;--gold2:#f6d99a;--amber:#d98a3a;--ink:#eef1f7;--muted:#9aa6bd;--ok:#7fd1a0;--red:#c2413b}
+:root{--night:#0a1222;--glass:rgba(19,32,58,.92);--line:rgba(232,190,110,.22);--gold:#e8be6e;--gold2:#f6d99a;--amber:#d98a3a;--ink:#eef1f7;--muted:#9aa6bd;--ok:#7fd1a0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--night)}
-body{margin:0;min-height:100vh;font:16px/1.55 "Manrope",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
-  background:radial-gradient(1200px 600px at 80% -10%,#2a3b66 0%,transparent 60%),radial-gradient(900px 500px at -10% 30%,#1c2a4a 0%,transparent 55%),linear-gradient(180deg,#0b1426 0%,#0a1222 60%,#0d1729 100%);background-attachment:fixed}
-a{color:var(--gold2)}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
-header,nav,main,#hello{position:relative;z-index:1}
-header{position:sticky;top:0;z-index:1000;padding:16px 18px 12px;background:linear-gradient(180deg,rgba(10,18,34,.96),rgba(10,18,34,.82));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-header h1{margin:0;font:600 26px/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.3px;color:var(--gold2);text-shadow:0 0 18px rgba(232,190,110,.35)}
-header h1 small{display:block;font:500 11px/1.4 "Manrope",sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px;text-shadow:none}
-header .sub{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
-#progress{color:var(--ink);font-weight:600}
-#sync{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
-.bar{height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:9px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--gold2));box-shadow:0 0 12px var(--gold);transition:width .8s cubic-bezier(.2,.8,.2,1)}
-nav{position:sticky;top:104px;z-index:999;display:flex;gap:4px;margin:12px 12px 0;padding:4px;border-radius:14px;background:rgba(19,32,58,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line)}
-nav button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:10px;padding:9px 4px;font:600 14px "Manrope",sans-serif;transition:all .25s}
-nav button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d07;box-shadow:0 4px 14px rgba(232,190,110,.3)}
-main{padding:14px 12px 30px;max-width:720px;margin:0 auto}
-.card{position:relative;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:rise .5s ease both;overflow:hidden}
-.card::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(246,217,154,.5),transparent)}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.card h2{margin:0 0 6px;display:flex;align-items:center;gap:10px;font:600 22px/1.15 "Cormorant Garamond",Georgia,serif;color:#fff}
-.num{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font:700 14px "Manrope",sans-serif;color:#2a1d07;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--amber));box-shadow:0 0 0 3px rgba(232,190,110,.15),0 0 16px rgba(232,190,110,.35)}
-.card.locked{background:rgba(15,24,44,.55)}
-.card.locked h2{color:var(--muted)}
-.card.locked .num{background:#2a3550;color:var(--muted);box-shadow:none}
-.card.locked::after{content:"";position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9534f,#7d1f1b);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.4)}
-.card.solved{border-color:rgba(127,209,160,.25)}
-.card.solved .num{background:radial-gradient(circle at 35% 30%,#b9f0cd,#3f9a66)}
-.card.current{border-color:rgba(246,217,154,.55);box-shadow:0 0 0 1px rgba(246,217,154,.25),0 12px 40px rgba(232,190,110,.15)}
-.meta{font-size:12.5px;color:var(--muted);margin-bottom:10px;letter-spacing:.2px}
-.meta a{text-decoration:none;border-bottom:1px dashed rgba(246,217,154,.5)}
-.story{color:#d6dcea}
-.task{background:linear-gradient(135deg,rgba(232,190,110,.12),rgba(217,138,58,.06));border:1px solid rgba(232,190,110,.28);padding:12px 13px;border-radius:14px;margin:14px 0 10px}
-.task b{color:var(--gold2)}
-.task.done{display:inline-block;margin:14px 0 2px;padding:8px 14px;border:2px dashed var(--ok);border-radius:10px;background:rgba(127,209,160,.07);color:var(--ok);font-weight:700;font-size:14px;transform:rotate(-1.5deg);letter-spacing:.2px}
-input[type=text]{width:100%;font:500 17px "Manrope",sans-serif;padding:13px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(6,12,24,.6);color:#fff;outline:none;transition:border .2s,box-shadow .2s}
-input[type=text]::placeholder{color:#6f7b93}
-input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,190,110,.2)}
-.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.btn{border:0;border-radius:12px;padding:12px 18px;font:700 15px "Manrope",sans-serif;color:#2a1d07;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 6px 18px rgba(232,190,110,.25);transition:transform .1s}
-.btn:active{transform:scale(.97)}
-.btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:none;border:1px solid rgba(255,255,255,.1)}
-.btn.small{padding:9px 12px;font-size:13px}
-.msg{font-size:14px;margin-top:8px;min-height:1em}
-.msg.bad{color:#ff8f87;animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.hint{font-size:14px;color:var(--gold2);background:rgba(232,190,110,.08);border:1px dashed rgba(232,190,110,.35);border-radius:12px;padding:10px 12px;margin-top:10px}
-#map{height:calc(100vh - 190px);border-radius:18px;border:1px solid var(--line);overflow:hidden}
-.leaflet-container{background:#0a1222}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:16px/1.55 "Manrope",-apple-system,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0;background:var(--night)}
 .night{filter:invert(1) hue-rotate(200deg) brightness(.85) contrast(.9) saturate(.6)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#13203a;color:var(--ink);border:1px solid var(--line)}
-.bingo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bingo label{position:relative;display:flex;gap:10px;align-items:flex-start;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:14px;min-height:74px;transition:all .3s}
-.bingo label.on{background:linear-gradient(135deg,rgba(232,190,110,.22),rgba(217,138,58,.1));border-color:var(--gold);box-shadow:0 0 22px rgba(232,190,110,.25)}
-.bingo input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border-radius:7px;border:2px solid rgba(232,190,110,.55);margin:1px 0 0;display:grid;place-items:center}
-.bingo input:checked{background:var(--gold);border-color:var(--gold)}
-.bingo input:checked::after{content:"✓";color:#2a1d07;font-weight:800;font-size:14px}
-.who{font-size:11.5px;color:var(--gold2);opacity:.85}
-#hello{position:fixed;inset:0;background:rgba(5,9,18,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:2000;padding:20px}
-#hello .card{max-width:340px;text-align:center;padding:26px 20px}
-#hello h2{justify-content:center;font-size:26px}
-#hello .btn{min-width:110px}
-small.att{display:block;text-align:center;color:#5f6b83;font-size:11px;margin:18px 0}
-.intro{font:italic 500 18px/1.4 "Cormorant Garamond",Georgia,serif;color:#cfd6e6;text-align:center;margin:4px 6px 16px}
+header{position:fixed;top:0;left:0;right:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:linear-gradient(180deg,rgba(10,18,34,.95),rgba(10,18,34,.0));pointer-events:none}
+header h1{margin:0;font:600 25px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--gold2);text-shadow:0 0 16px rgba(232,190,110,.4)}
+header .sub{margin-top:4px;font-size:12.5px;color:var(--muted);display:flex;gap:10px}
+#sync{opacity:.85}
+.pin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px "Manrope";color:#2a1d07;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--amber));box-shadow:0 0 0 3px rgba(232,190,110,.25),0 0 18px rgba(232,190,110,.55);border:2px solid #fff3}
+.pin.done{background:radial-gradient(circle at 35% 30%,#b9f0cd,#3f9a66);box-shadow:0 0 0 3px rgba(127,209,160,.25),0 0 14px rgba(127,209,160,.5)}
+.pin.sel{transform:scale(1.25);border-color:#fff}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:1001;max-height:62vh;overflow:auto;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+#sheet.open{transform:none}
+.grab{width:42px;height:5px;border-radius:3px;background:#ffffff30;margin:0 auto 10px}
+#sheet h2{margin:0;display:flex;gap:10px;align-items:center;font:600 24px/1.15 "Cormorant Garamond",Georgia,serif;color:#fff}
+#sheet h2 .pin{flex:none;width:30px;height:30px;font-size:13px}
+.meta{font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+.text{color:#d6dcea}
+audio{width:100%;margin:12px 0 2px}
+.row{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:12px 10px;font:700 15px "Manrope";color:#2a1d07;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid rgba(255,255,255,.12)}
+.btn.done{background:rgba(127,209,160,.15);color:var(--ok);border:1px solid rgba(127,209,160,.4)}
+.x{position:absolute;right:14px;top:10px;border:0;background:none;color:var(--muted);font-size:22px}
+.leaflet-control-attribution{background:rgba(10,18,34,.7)!important;color:#7a86a0!important}
+.leaflet-control-attribution a{color:#9aa6bd!important}
 </style>
 </head>
 <body>
-<canvas id="snow"></canvas>
-<header>
-  <h1>Таємниці Вільнюса<small>Субота · 19 грудня · квест для двох</small></h1>
-  <div class="sub"><span id="progress">0 / 0</span><span id="sync">⏳ синхронізація…</span></div>
-  <div class="bar"><i id="pbar"></i></div>
-</header>
-<nav>
-  <button data-tab="quest" class="on">Квест</button>
-  <button data-tab="map">Карта</button>
-  <button data-tab="bingo">Бінго</button>
-</nav>
-<main>
-  <p class="intro">Дванадцять дверей у старе місто. Кожна відчиняється лише тим, хто дивиться уважно.</p>
-  <section id="tab-quest"></section>
-  <section id="tab-map" hidden><div id="map"></div></section>
-  <section id="tab-bingo" hidden>
-    <div class="card"><b style="color:var(--gold2)">Фото-бінго.</b> Помітили — відмічайте. Відмітки бачать обидва телефони.</div>
-    <div class="bingo" id="bingo"></div>
-  </section>
-  <small class="att">Карта © OpenStreetMap contributors</small>
-</main>
-<div id="hello"><div class="card">
-  <h2>Хто грає з цього телефона?</h2>
-  <div class="row" style="justify-content:center">
-    <button class="btn" data-me="Вал">Вал</button>
-    <button class="btn" data-me="Оля">Оля</button>
-  </div>
-</div></div>
-
+<div id="map"></div>
+<header><h1>Вільнюс · 19 грудня</h1><div class="sub"><span id="progress"></span><span id="sync"></span></div></header>
+<div id="sheet"><div class="grab"></div><button class="x" id="close">×</button><div id="body"></div></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
-const DATA = {"stages": [{"id": "ausros", "time": "11:00", "title": "Ворота Світанку", "ll": [54.67431, 25.28956], "story": "Колись Вільнюс оточувала мурована стіна з дев'ятьма воротами (1503–1522). Коли росіяни на межі XVIII–XIX ст. розібрали стіну, вціліли лише ці — через каплицю над аркою з іконою Богоматері Остробрамської. Вікна каплиці дивляться просто на вулицю: перехожі знімали капелюхи й молилися, не заходячи всередину.", "task": "Вийдіть крізь арку назовні та подивіться на зовнішній, південний фасад. Литовського Витязя на гербі там тримають дві міфічні істоти. Хто вони?", "hint": "Наполовину орел, наполовину лев.", "ans": ["22e75f539d1dde87d1c2e434a2219defeea632a776d2c7bf40c2d8eafb05fc4a", "26afcafce350743996ada2be8a6cbdc660b1b6b6ecc88fa0d0b244ebf716311c", "4cd8374af0ff7c375fbcd83d383d1f0ef1764cdf73e2cf4b2aa5349a84c7f4cb", "54ca823be00099a921ffb872f64fd3baa6dc9c06c16a019cae9add49e5e93419", "79fbe4dc4b5f3a5979772f631c3bb47c056a39668a831b3c3e590da4f7d6ac52", "809d85cdc6606e1aa35de4c7423027bac1d912adedcdc864bc53f258980e9444", "86f3df23e8b3e78048e9f668a63dfc43de4d9caf4144c78f8ea9600238db70eb", "876b012dda729dc22d98323956ac3e13715b13e75b7d3ba4354b9a8a6e7b4a75", "8f6d85f5d008cbdbaaba59c6c4f939bf8f65e96a66c2dfc800d410fc4532b547", "a5a672eb87ab827ee2557ab66fb94be55ffccbd33961dfe2a963fafa87e802be", "b3d4c03011bad456f63133b1d0a7924b9602577977c3c9ed1c1e08f7f4ce534b", "f0060de61fff0e53ad1391b50103d94f07a39d14a53ddf43f91fc23a2c574fd7"]}, {"id": "anne", "time": "11:45", "title": "Костел Святої Анни", "ll": [54.68302, 25.29321], "story": "Йдіть по Pilies g., потім на Literatų g. зверніть увагу на стіну з сотнями маленьких мистецьких табличок на честь письменників. Далі — костел св. Анни, перлина цегляної готики. Легенда каже, що Наполеон 1812 року так захопився ним, що хотів перенести його до Парижа «на долоні».", "task": "Фасад складено з цегли багатьох різних форм. Скільки різновидів цегли, за легендою, використали майстри?", "hint": "Стільки ж років було Христу.", "ans": ["5189b1dffbbab3dd45983912bbad8267c23d510a55d1a471a90258b2bcb6bfac", "8272e12e1c2c9c1ec43762b218effb4201a99d9c5b803b0446d141b278e85cc3", "a79a48c5ec9cbeed9c21ce40af7b31eca38257297a4f6f86144e94080d23cb00"]}, {"id": "angel", "time": "12:15", "title": "Республіка Ужупіс: Янгол", "ll": [54.68063, 25.29543], "story": "Перейдіть місток через Вільняле — ви щойно перетнули кордон. 1 квітня 1997 року митці проголосили тут незалежну Республіку Ужупіс: свій президент, гімн, армія з 12 людей і власна конституція. У центрі площі на колоні — Янгол Ужупісу, встановлений 2002 року.", "task": "Що Янгол тримає біля вуст?", "hint": "Музичний інструмент, яким сповіщають про щось важливе.", "ans": ["1830526dabb7d669b41f8c05fe669034083ca93125a1842e074ccb55210ffffb", "32e4507fa7514366979b55d91bc35b167bf81743a98389014c4463db0ddeed2f", "39038165b0cd5508b0c1f97e699262bbbdc13c8b4e50bf56c69f084115d43c62", "7ccea601dbae4f2d7e8f1585d9e9602388be2e90af95ab4b1d141010fd455994", "9f23b5f39f2c5187235fad467006e369f3c1a1a44aae310a3e2908f24f1fc21e", "ad4d31a7b52e50277764f36f5c6ba0fb3fb15b674c10c84da0242b3f65ab8c2e", "ad7682660c272a66ce3b57219c0d97232e7e003da00f483bf33e41966a37c19b", "afda3a9d48ef3f67e0f7e5de185c04d49c86179c7b4e0ade271b69804d4406db", "b794721f29923334418b2a419206f8c826cea99152dedd017e50b43cedd9f904", "eb75f5664b6cac2f1668b15b0fa3f5026f628b49fb35209ca84fc95129759c08"]}, {"id": "constitution", "time": "12:30", "title": "Конституція Ужупісу", "ll": [54.68006, 25.29555], "story": "На Paupio g. висить конституція республіки десятками мов. Її написали одного літнього вечора 1998 року Ромас Лілейкіс і Томас Чепайтіс. Кажуть, президент любить собак, а міністр закордонних справ — котів, тому статті про них легко атрибутувати.", "task": "Стаття 13: «Кіт не зобов'язаний ___ свого господаря, але мусить допомогти йому в скрутну хвилину». Яке слово пропущене?", "hint": "Знайдіть табличку англійською: «A cat is not obliged to … its owner».", "ans": ["1ad9e022aac28232693e3229883c6ff9b4488d3ccb5059013d6a455c0b390961", "26bc2c1c14d885332bd532d23569fe56a817137d0b22bfdab60c1ddaf7670b56", "461f20d2e0171af2b4e09af5eabb4d6361a976b63144ed389d942367b1182d08", "86be5434e8f4ce79ba53f5389405254ee179146e3b496b60ed8da959194f8416", "9fa4b8ce5827338887c198022263daf4645e7ae4378feec02ca0721266de81fa"]}, {"id": "coffee", "time": "12:45", "title": "Перерва: Užupio kavinė", "ll": [54.68053, 25.29291], "checkin": true, "story": "Час зігрітися. Užupio kavinė стоїть просто над річкою. Тут засідає парламент республіки, тому його жартома звуть «барламентом». Кава, суп чи щось легке — і далі на пагорби, поки світло (захід сонця о 15:53).", "task": "Натисніть, коли зігрієтеся і будете готові йти далі.", "hint": "", "ans": []}, {"id": "crosses", "time": "14:00", "title": "Пагорб Трьох Хрестів", "ll": [54.6866, 25.2985], "story": "Найкраща панорама Старого міста. За переказом, тут замучили ченців-францисканців, і на їхню пам'ять поставили хрести. 1950 року радянська влада їх підірвала; уламки старих хрестів досі лежать біля підніжжя. 1989-го, на хвилі незалежності, хрести відновили.", "task": "Якого кольору хрести?", "hint": "Як сніг, якого сьогодні немає.", "ans": ["06f34479b113d7c578ff409cb2287e4c58a8c7d34a67a45a25e94f0f3c6ce14a", "0fd09d7f2100a59defc28da1c6fd2254f04089698743df763323d0a0dc24ca5f", "11fdb0b15d14b83ca64116f4674dfb97f4786e9716af755141e46f77ac55bc56", "13b65b616ea1918bb5ebd335fc0bb75f74171c2d07a9a86cb49a5d6a2af00c03", "3966cf67166e5bc65ad97477f886af455400dc4775886502dd44bb16a24acaf1", "43ab2c78ff9c826c94a065c00396a85a523e5ce122493710f21a06ce2cbf305c", "57a922ef9010b7b9b035bd06d9151a650184ff9d169ecd3ed494cc208e82b885", "5a5847410106ce62199ea9e82348327b52b08fdebbfe9962b1cb28424f21a6e3", "c75b3cc0da2f23543f10b6a8926fd8eefae71d974643ca15d401f38d13669791", "dcf999886d4ae5294f845865ae48d8dc18b2ed8115a9aedd8a79d078ea4548e6"]}, {"id": "gediminas", "time": "14:45", "title": "Вежа Гедиміна", "ll": [54.68667, 25.29069], "story": "Великий князь Гедимін, полюючи тут, заснув і побачив сон: на пагорбі стоїть залізний звір і виє, як сотня звірів. Жрець пояснив: тут постане місто, слава якого лунатиме світом. Так з'явився Вільнюс. Вежа відкрита 10:00–20:00 (квиток 8 €), фунікулер з двору Старого арсеналу 3 € туди й назад. Встигніть нагору до 15:53, до заходу.", "task": "Який залізний звір вив уві сні Гедиміна?", "hint": "Сірий, ходить зграєю.", "ans": ["02aa059de18d1b98dc4b15b2f6ba1d06e52c349caf7271cdd223e6770d5b298a", "27a5b315fc15e401b2df306e7f031d01b524637a988cdd2ec5fa4bc424369189", "69cc545f2fea253686ade6ebd4a8d536b503942d877c15926ad653f7b7d3952c", "6cd8c566fb24f332c1a2bba5e1e6c829bf546a6c2369c035667ca5777ad412f3", "8135ef6382a575354ad00717cd7be0b4c19e5dba855206f896c1aaf6a24f5267", "b13cfa2f960df5224038980f1dadc7e1b1a6d922055e0c56974827abc6e3dd6b", "c50b9cc94537860464e0d00890fe5a9841e12808a0ee5d46eda200edf11ee63f"]}, {"id": "stebuklas", "time": "16:00", "title": "Плитка «Чудо»", "ll": [54.68572, 25.28745], "story": "23 серпня 1989 року два мільйони людей узялися за руки й утворили живий ланцюг Вільнюс — Рига — Таллінн, 675 км. Балтійський шлях закінчувався тут, на Кафедральній площі. Між собором і дзвіницею є особлива плитка: станьте на неї, оберніться тричі за годинниковою стрілкою і загадайте бажання. Цьогорічну міську ялинку теж надихнула вона.", "task": "Знайдіть плитку. Що на ній написано?", "hint": "Шукайте між собором і дзвіницею. Слово литовською, означає «чудо».", "ans": ["13c15b2e506392d1daeb62a9128e2a3cadb9197e2583985b8adad946a5270bad", "24b5bc2a3dfbde518ba66fad0ff64041165a4720e0ac9dcfb35934c26e4a45ba", "45cbf2eb8270db0658f09049caa29269ec91392bd12fd0921e6baf87b2e67959", "d8e0058c7848fe9fca25fc8d513562aefbbc0691d3fbcb2422256915b0c52010"]}, {"id": "cepelinai", "time": "16:30", "title": "Цепелінай у Būsi trečias", "ll": [54.68459, 25.28239], "story": "Totorių g. 18 — найстаріша мала пивоварня міста, працює з 11:00 до 02:00. Час для пізнього обіду: цепелінай з шкварками і сметаною та пиво власного варіння.", "task": "Ці картопляні зрази названі на честь літального апарата, на який схожі формою. Якого?", "hint": "Граф Фердинанд фон ...", "ans": ["0148281a936c0ae6cc2275b81b7c21ae4733a29c2749e895c839af2a8cbba79b", "1511266eb09e85c27d1e649abd1092b44272d4caad49400e5eecab245d8c038d", "1624bec7515a21750433150c492b5fea0cea85b5567fdf5ad1ea789bc1fb508b", "25c33a7cfafda5231fb3c345d8ea6287808aea0d4bef2442567b19be18016249", "436ab9d9840cd5ab6e32344bfd78cd2042b134079a77f6e3276038accce5ab1d", "7ab39b747a817cf1cf56fc0cb3f57bc8cbf460e48da65fa1abfa34cbfe6b8bb4", "b8ef78296e944ca43f7815c7114cbd30a7e33861a62c5cc99e471667ee3337b1"]}, {"id": "market", "time": "18:00", "title": "Різдвяний ярмарок", "ll": [54.686, 25.287], "checkin": true, "story": "Повертайтеся на Кафедральну площу: ялинка вже світиться, ярмарок працює до 27 грудня. Глінтвейн литовською — karštas vynas. По Старому місту катається різдвяний потяг (у суботу 11:00–22:00).", "task": "Натисніть, коли тримаєте в руках щось гаряче.", "hint": "", "ans": []}, {"id": "beer", "time": "19:45", "title": "Alaus biblioteka", "ll": [54.67998, 25.27872], "checkin": true, "story": "«Пивна бібліотека» на Trakų g. 4: литовський крафт, зокрема кислі ІРА. Години роботи в суботу я не перевірила — якщо зачинено, поруч на Vilniaus g. повно барів.", "task": "Натисніть, коли знайдете свій sour.", "hint": "", "ans": []}, {"id": "tempo", "time": "21:30", "title": "Фінал: Tempo", "ll": [54.68235, 25.27967], "checkin": true, "story": "Vilniaus g. 39. Столик о 21:30. Вітаю — ви громадяни Ужупісу, свідки чуда і знаєте, чому кіт не зобов'язаний вас любити.", "task": "Натисніть, коли сядете за столик.", "hint": "", "ans": []}], "bingo": ["Русалка Ужупісу на березі Вільняле", "Конституція Ужупісу українською", "Знак кордону «Užupio respublika»", "Кіт (будь-де)", "Вовк (статуя, малюнок, сувенір)", "Литовський Витязь поза Воротами Світанку", "Бурштин у вітрині", "Різдвяний потяг", "Цепелін на тарілці", "Захід сонця з пагорба"]};
-const S = DATA.stages;
+const P = [{"id": "ausros", "time": "11:00", "title": "Ворота Світанку", "ll": [54.67431, 25.28956], "text": "Єдині вцілілі з дев'яти воріт міської стіни 1503–1522 років. Решту стіни росіяни розібрали на межі XVIII–XIX століть, а ці лишили через каплицю над аркою з іконою Богоматері Остробрамської. Вийдіть крізь арку назовні й подивіться на південний фасад: литовського Витязя там тримають два грифони, а під карнизом — голова Гермеса, покровителя купців. Вікна каплиці дивляться просто на вулицю, щоб перехожі могли помолитися, не заходячи всередину."}, {"id": "anne", "time": "11:45", "title": "Костел Святої Анни", "ll": [54.68302, 25.29321], "text": "Дорогою пройдіть Literatų g.: на стіні сотні маленьких мистецьких табличок на честь письменників, пов'язаних з Литвою. Костел св. Анни — перлина цегляної готики кінця XV століття. Фасад складено з цегли багатьох форм; легенда каже, що їх 33. Ще одна легенда: Наполеон 1812 року так захопився костелом, що хотів перенести його до Парижа «на долоні»."}, {"id": "angel", "time": "12:15", "title": "Ужупіс: Янгол", "ll": [54.68063, 25.29543], "text": "Місток через Вільняле — кордон. 1 квітня 1997 року митці проголосили тут Республіку Ужупіс: свій президент, гімн, армія з 12 людей і конституція. Колись це був бідний район ремісників і млинів біля річки, після війни — напівпокинутий; митці оселилися тут, бо було дешево. Янгол на колоні з'явився 2002 року й сурмить у трубу — символ відродження району."}, {"id": "constitution", "time": "12:30", "title": "Конституція Ужупісу", "ll": [54.68006, 25.29555], "text": "На Paupio g. висять дзеркальні таблички з конституцією десятками мов, є й українською. Її написали одного літнього вечора 1998 року Ромас Лілейкіс і Томас Чепайтіс. Найвідоміші статті: «Собака має право бути собакою» і «Кіт не зобов'язаний любити свого господаря, але мусить допомогти йому в скрутну хвилину». А наприкінці три заповіді: не перемагай, не захищайся, не здавайся."}, {"id": "coffee", "time": "12:45", "title": "Užupio kavinė", "ll": [54.68053, 25.29291], "text": "Перерва над річкою. Тут засідає парламент республіки, тому його жартома звуть «барламентом». Кава чи суп — і далі на пагорби, поки світло: захід сонця о 15:53."}, {"id": "crosses", "time": "14:00", "title": "Пагорб Трьох Хрестів", "ll": [54.6866, 25.2985], "text": "Найкраща панорама Старого міста. За переказом, тут замучили ченців-францисканців, і на їхню пам'ять поставили хрести. 1950 року радянська влада їх підірвала — уламки старих хрестів досі лежать біля підніжжя. 1989-го, на хвилі незалежності, білі хрести відновили."}, {"id": "gediminas", "time": "14:45", "title": "Вежа Гедиміна", "ll": [54.68667, 25.29069], "text": "Легенда про заснування міста: великий князь Гедимін, полюючи тут, заснув і побачив залізного вовка, що вив, як сотня вовків. Жрець пояснив: тут постане місто, слава якого лунатиме світом. Вежа — залишок Верхнього замку. Відкрита 10:00–20:00, квиток 8 €; фунікулер з двору Старого арсеналу 3 € туди й назад. Встигніть нагору до 15:53."}, {"id": "stebuklas", "time": "16:00", "title": "Плитка «Stebuklas»", "ll": [54.68572, 25.28745], "text": "23 серпня 1989 року два мільйони людей узялися за руки й утворили живий ланцюг Вільнюс — Рига — Таллінн, 675 км. Балтійський шлях закінчувався тут, на Кафедральній площі. Між собором і дзвіницею є плитка з написом STEBUKLAS — «чудо». Станьте на неї, оберніться тричі за годинниковою стрілкою й загадайте бажання. Цьогорічну міську ялинку теж надихнула ця плитка."}, {"id": "cepelinai", "time": "16:30", "title": "Būsi trečias", "ll": [54.68459, 25.28239], "text": "Totorių g. 18 — найстаріша мала пивоварня міста, працює з 11:00 до 02:00. Пізній обід: цепелінай зі шкварками й сметаною та пиво власного варіння. Картопляні зрази назвали на честь дирижаблів графа Цепеліна — за форму."}, {"id": "market", "time": "18:00", "title": "Різдвяний ярмарок", "ll": [54.686, 25.287], "text": "Кафедральна площа: ялинка світиться, ярмарок працює до 27 грудня. Глінтвейн литовською — karštas vynas. По Старому місту катається різдвяний потяг, у суботу з 11:00 до 22:00."}, {"id": "beer", "time": "19:45", "title": "Alaus biblioteka", "ll": [54.67998, 25.27872], "text": "«Пивна бібліотека» на Trakų g. 4: литовський крафт, зокрема кислі IPA. Години роботи в суботу я не перевірила — якщо зачинено, поруч на Vilniaus g. повно барів."}, {"id": "tempo", "time": "21:30", "title": "Tempo", "ll": [54.68235, 25.27967], "text": "Vilniaus g. 39, столик о 21:30. Фінал дня."}];
+// pairs closer than ~80 m: nudge apart so both numbers stay visible when zoomed out
+const OFFSET = {angel: [6,36], constitution: [6,2], stebuklas: [33,17], market: [1,17]};
 const topic = (location.hash.match(/t=([A-Za-z0-9_-]{12,})/) || [])[1];
-const KEY = "vq26:" + (topic || "solo");
-let me = localStorage.getItem("vq26:me");
-let st = JSON.parse(localStorage.getItem(KEY) || '{"solved":{},"bingo":{},"hints":{}}');
+const KEY = "vm26:" + (topic || "solo");
+let st = JSON.parse(localStorage.getItem(KEY) || '{"visited":{}}');
+const esc = t => { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
 
-const norm = s => s.toLowerCase().normalize("NFD").replace(/\p{Mn}/gu, "").replace(/[^0-9a-zа-яіїєґ]/g, "");
-async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("vq26|"+norm(s)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const map = L.map("map", {zoomControl: false}).setView([54.6835, 25.287], 15);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, className: "night", attribution: "© OpenStreetMap"}).addTo(map);
+L.polyline(P.map(p => p.ll), {color: "#e8be6e", weight: 2.5, opacity: .75, dashArray: "4 8"}).addTo(map);
+const markers = P.map((p, i) => {
+  const m = L.marker(p.ll, {icon: L.divIcon({className: "", html: `<div class="pin" id="pin-${p.id}">${i+1}</div>`, iconSize: [34,34], iconAnchor: OFFSET[p.id] || [17,17]})}).addTo(map);
+  m.on("click", () => openP(i));
+  return m;
+});
+map.fitBounds(P.map(p => p.ll), {padding: [70, 40]});
+let meDot; map.locate({watch: true, enableHighAccuracy: true});
+map.on("locationfound", e => { if (!meDot) meDot = L.circleMarker(e.latlng, {radius: 8, color: "#7cc4ff", fillColor: "#7cc4ff", fillOpacity: .95, weight: 3}).addTo(map); else meDot.setLatLng(e.latlng); });
 
-function merge(o){
-  let ch=false;
-  for (const k of ["solved","bingo","hints"]) for (const [id,v] of Object.entries(o[k]||{})) {
-    const cur=st[k][id];
-    if (!cur || (v.at||0) < (cur.at||0)) { st[k][id]=v; ch=true; }
-  }
-  if (ch) { save(); render(); }
+let cur = -1;
+function openP(i){
+  cur = i; const p = P[i], v = st.visited[p.id];
+  const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.ll[0]},${p.ll[1]}&travelmode=walking`;
+  document.getElementById("body").innerHTML =
+    `<h2><span class="pin ${v?"done":""}">${i+1}</span>${esc(p.title)}</h2>
+     <div class="meta">~${p.time}${v ? " · ✅ ви тут були" : ""}</div>
+     ${p.audio ? `<audio controls preload="none" src="${p.audio}"></audio>` : ""}
+     <div class="text">${esc(p.text)}</div>
+     <div class="row">
+       <button class="btn ${v?"done":""}" id="here">${v ? "✅ Відмічено" : "Ми тут 📸"}</button>
+       <a class="btn ghost" href="${dir}" target="_blank" rel="noopener">Маршрут ↗</a>
+     </div>`;
+  document.getElementById("sheet").classList.add("open");
+  document.querySelectorAll(".pin.sel").forEach(e => e.classList.remove("sel"));
+  const el = document.getElementById("pin-" + p.id); if (el) el.classList.add("sel");
+  map.panTo(p.ll, {animate: true});
+  document.getElementById("here").onclick = () => { if (!st.visited[p.id]) document.getElementById("cam").click(); };
 }
-function save(){ localStorage.setItem(KEY, JSON.stringify(st)); }
-
-let lastPub = "";
-let client;
-const TOPIC = topic ? "vq26/" + topic : null;
-const canon = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
-async function publish(){
-  save(); render();
-  if (!TOPIC || !client || !client.connected) { setSync(false); return; }
-  const body = canon(st);
-  if (body === lastPub) return;
-  client.publish(TOPIC, body, {retain:true, qos:1}, err => { if (!err) { lastPub = body; setSync(true); } else setSync(false); });
-}
-function setSync(ok){
-  const el=document.getElementById("sync");
-  el.textContent = !TOPIC ? "🔒 без синхронізації" : ok ? "🔄 синхронізовано" : "📴 офлайн — синхронізую пізніше";
-}
-function listen(){
-  if (!TOPIC || !window.mqtt) { setSync(false); return; }
-  client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", {reconnectPeriod: 3000, connectTimeout: 10000, clean: true});
-  client.on("connect", () => { client.subscribe(TOPIC, {qos:1}); setSync(true); setTimeout(() => { if (["solved","bingo","hints"].some(k => Object.keys(st[k]).length)) publish(); }, 4000); });
-  client.on("message", (t, m) => { const s = m.toString(); if (!s) return; try { merge(JSON.parse(s)); } catch(_){} const mine = canon(st); if (mine !== canon(JSON.parse(s))) { lastPub = ""; publish(); } else lastPub = mine; });
-  client.on("offline", () => setSync(false));
-  client.on("error", () => setSync(false));
-}
-function catchUp(){ if (client && !client.connected) client.reconnect(); }
-addEventListener("online", catchUp);
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) catchUp(); });
-
-function firstOpen(){ return S.findIndex(s=>!st.solved[s.id]); }
-function gmaps(s){ return "https://www.google.com/maps/dir/?api=1&destination="+s.ll[0]+","+s.ll[1]+"&travelmode=walking"; }
-function esc(t){ const d=document.createElement("div"); d.textContent=t; return d.innerHTML; }
+document.getElementById("close").onclick = () => { document.getElementById("sheet").classList.remove("open"); document.querySelectorAll(".pin.sel").forEach(e => e.classList.remove("sel")); };
+document.getElementById("cam").addEventListener("change", e => {
+  if (cur < 0 || !e.target.files.length) return;
+  st.visited[P[cur].id] = {at: Date.now()}; e.target.value = "";
+  publish(); openP(cur);
+});
 
 function render(){
-  const n = Object.keys(st.solved).filter(id=>S.some(s=>s.id===id)).length;
-  document.getElementById("progress").textContent = `Етап ${Math.min(n+1,S.length)} з ${S.length}` + (n===S.length?" · 🎉 пройдено":"");
-  document.getElementById("pbar").style.width = (100*n/S.length)+"%";
-  const open = firstOpen();
-  const box = document.getElementById("tab-quest");
-  box.innerHTML = "";
-  S.forEach((s,i)=>{
-    const solved = st.solved[s.id];
-    const locked = open !== -1 && i > open;
-    const c = document.createElement("div");
-    c.className = "card" + (locked ? " locked" : solved ? " solved" : i === open ? " current" : "");
-    if (locked) {
-      c.innerHTML = `<h2><span class="num">${i+1}</span>Запечатано</h2><div class="meta">~${s.time}</div>`;
-    } else {
-      let h = `<h2><span class="num">${i+1}</span>${esc(s.title)}</h2><div class="meta">~${s.time} · <a href="${gmaps(s)}" target="_blank" rel="noopener">маршрут пішки ↗</a></div><div class="story">${esc(s.story)}</div>`;
-      if (solved) {
-        h += `<div class="task done">✅ ${s.checkin ? "Відмічено" : "Розгадано"}${solved.by ? " · " + esc(solved.by) : ""}${solved.skip ? " (пропущено)" : ""}${solved.a ? " · «" + esc(solved.a) + "»" : ""}</div>`;
-      } else {
-        h += `<div class="task"><b>Завдання.</b> ${esc(s.task)}</div>`;
-        if (s.checkin) {
-          h += `<div class="row"><button class="btn" data-check="${s.id}">Готово ✓</button></div>`;
-        } else {
-          h += `<input type="text" id="in-${s.id}" placeholder="Ваша відповідь" autocomplete="off" autocapitalize="off">
-                <div class="row"><button class="btn" data-try="${s.id}">Перевірити</button>
-                <button class="btn ghost small" data-hint="${s.id}">Підказка</button>
-                <button class="btn ghost small" data-skip="${s.id}">Пропустити</button></div>
-                <div class="msg" id="msg-${s.id}"></div>`;
-          if (st.hints[s.id]) h += `<div class="hint">💡 ${esc(s.hint)}</div>`;
-        }
-      }
-      c.innerHTML = h;
-    }
-    box.appendChild(c);
-  });
-  const bg = document.getElementById("bingo");
-  bg.innerHTML = "";
-  DATA.bingo.forEach((b,i)=>{
-    const v = st.bingo["b"+i];
-    const on = v && v.on;
-    const l = document.createElement("label");
-    l.className = on ? "on" : "";
-    l.innerHTML = `<input type="checkbox" data-b="${i}" ${on?"checked":""}><span>${esc(b)}${on && v.by ? `<br><span class="who">${esc(v.by)}</span>`:""}</span>`;
-    bg.appendChild(l);
-  });
-  drawMap();
+  const n = P.filter(p => st.visited[p.id]).length;
+  document.getElementById("progress").textContent = `${n} з ${P.length} точок`;
+  P.forEach(p => { const el = document.getElementById("pin-" + p.id); if (el) el.classList.toggle("done", !!st.visited[p.id]); });
+}
+function merge(o){
+  let ch = false;
+  for (const [id, v] of Object.entries((o && o.visited) || {})) if (!st.visited[id]) { st.visited[id] = v; ch = true; }
+  if (ch) { save(); render(); if (cur >= 0 && document.getElementById("sheet").classList.contains("open")) openP(cur); }
 }
 
-document.addEventListener("click", async e=>{
-  const t = e.target;
-  if (t.dataset.me) { me=t.dataset.me; localStorage.setItem("vq26:me",me); document.getElementById("hello").style.display="none"; return; }
-  if (t.dataset.tab) {
-    document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b===t));
-    ["quest","map","bingo"].forEach(x=>document.getElementById("tab-"+x).hidden = x!==t.dataset.tab);
-    if (t.dataset.tab==="map") setTimeout(()=>{ map.invalidateSize(); drawMap(true); }, 50);
-    return;
-  }
-  const now = Date.now();
-  if (t.dataset.try) {
-    const s = S.find(x=>x.id===t.dataset.try), inp = document.getElementById("in-"+s.id), msg = document.getElementById("msg-"+s.id);
-    const h = await sha(inp.value);
-    if (inp.value.trim() && s.ans.includes(h)) { st.solved[s.id] = {at:now, by:me, a:inp.value.trim()}; publish(); }
-    else { msg.textContent = "Не те. Спробуйте ще або візьміть підказку."; msg.className="msg bad"; }
-  }
-  if (t.dataset.hint) { st.hints[t.dataset.hint] = {at:now, by:me}; publish(); }
-  if (t.dataset.skip) { if (confirm("Пропустити цей етап?")) { st.solved[t.dataset.skip] = {at:now, by:me, skip:true}; publish(); } }
-  if (t.dataset.check) { st.solved[t.dataset.check] = {at:now, by:me}; publish(); }
-});
-document.addEventListener("change", e=>{
-  const t = e.target;
-  if (t.dataset.b !== undefined) { st.bingo["b"+t.dataset.b] = {at:Date.now(), on:t.checked, by:me}; publish(); }
-});
-document.addEventListener("keydown", e=>{ if (e.key==="Enter" && e.target.id && e.target.id.startsWith("in-")) document.querySelector(`[data-try="${e.target.id.slice(3)}"]`).click(); });
-
-// bingo merge: latest write wins (unlike stages, where first solve wins)
-merge = function(o){
-  let ch=false;
-  for (const k of ["solved","hints"]) for (const [id,v] of Object.entries(o[k]||{})) { const cur=st[k][id]; if(!cur || (v.at||0)<(cur.at||0)){st[k][id]=v;ch=true;} }
-  for (const [id,v] of Object.entries(o.bingo||{})) { const cur=st.bingo[id]; if(!cur || (v.at||0)>(cur.at||0)){st.bingo[id]=v;ch=true;} }
-  if (ch) { save(); render(); }
-};
-
-let map, layer;
-function drawMap(fit){
-  if (!window.L) return;
-  if (!map) {
-    map = L.map("map").setView([54.6835, 25.2870], 15);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, className: "night", attribution: "© OpenStreetMap"}).addTo(map);
-    layer = L.layerGroup().addTo(map);
-    map.locate({watch:true, enableHighAccuracy:true});
-    let meDot; map.on("locationfound", e=>{ if(!meDot) meDot=L.circleMarker(e.latlng,{radius:8,color:"#7cc4ff",fillColor:"#7cc4ff",fillOpacity:.95,weight:3}).addTo(map); else meDot.setLatLng(e.latlng); });
-  }
-  layer.clearLayers();
-  const open = firstOpen(), pts=[];
-  S.forEach((s,i)=>{
-    if (open !== -1 && i > open) return;
-    const done = !!st.solved[s.id];
-    pts.push(s.ll);
-    L.circleMarker(s.ll, {radius: done?8:12, color: done?"#7fd1a0":"#f6d99a", fillColor: done?"#3f9a66":"#e8be6e", weight:3, fillOpacity:.9})
-      .bindPopup(`<b>${i+1}. ${esc(s.title)}</b><br>~${s.time}<br><a href="${gmaps(s)}" target="_blank">маршрут ↗</a>`).addTo(layer);
-  });
-  if (pts.length>1) L.polyline(pts, {color:"#e8be6e", weight:2.5, opacity:.8, dashArray:"4 8"}).addTo(layer);
-  if (fit && pts.length) map.fitBounds(pts, {padding:[30,30], maxZoom:16});
+let client, lastPub = "";
+const TOPIC = topic ? "vm26/" + topic : null;
+const setSync = ok => document.getElementById("sync").textContent = !TOPIC ? "" : ok ? "· 🔄 синхронізовано" : "· 📴 офлайн";
+function publish(){
+  save(); render();
+  if (!TOPIC || !client || !client.connected) { setSync(false); return; }
+  const body = JSON.stringify({visited: Object.fromEntries(Object.entries(st.visited).sort())});
+  if (body === lastPub) return;
+  client.publish(TOPIC, body, {retain: true, qos: 1}, err => { if (!err) { lastPub = body; setSync(true); } });
 }
-
-
-(function(){
-  const c=document.getElementById("snow"), x=c.getContext("2d"); let W,H,F=[];
-  const R=()=>{W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+"px";c.style.height=innerHeight+"px";};
-  R(); addEventListener("resize",R);
-  for(let i=0;i<70;i++)F.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,s:.15+Math.random()*.5,d:Math.random()*6});
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  (function t(){x.clearRect(0,0,W,H);const k=devicePixelRatio;
-    for(const f of F){ if(!reduce){f.y+=f.s/1000*6;f.d+=.01;} if(f.y>1.02){f.y=-.02;f.x=Math.random();}
-      x.beginPath();x.arc((f.x+Math.sin(f.d)*.01)*W,f.y*H,f.r*k,0,7);x.fillStyle="rgba(255,255,255,"+(.25+f.r/4)+")";x.fill();}
-    requestAnimationFrame(t);})();
-})();
-if (!me) document.getElementById("hello").style.display = "flex";
-render(); listen();
+if (TOPIC && window.mqtt) {
+  client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", {reconnectPeriod: 3000, connectTimeout: 10000});
+  client.on("connect", () => { client.subscribe(TOPIC, {qos: 1}); setSync(true); setTimeout(() => { if (Object.keys(st.visited).length) publish(); }, 4000); });
+  client.on("message", (t, m) => { const s = m.toString(); if (!s) return; try { const o = JSON.parse(s); merge(o); if (Object.keys(st.visited).length > Object.keys(o.visited || {}).length) { lastPub = ""; publish(); } } catch(_){} });
+  client.on("offline", () => setSync(false));
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && client && !client.connected) client.reconnect(); });
+render(); setSync(false);
 </script>
 </body>
 </html>
